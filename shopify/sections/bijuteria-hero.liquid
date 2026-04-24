@@ -1,0 +1,455 @@
+{{ 'bijuteria-product.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'product-form.js' | asset_url }}" defer="defer"></script>
+{%- if request.design_mode -%}
+  <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
+{%- endif -%}
+
+{%- comment -%} ── SEO: Product structured data ── {%- endcomment -%}
+<script type="application/ld+json">
+  {{ product | structured_data }}
+</script>
+
+{%- liquid
+  assign hero_image = section.settings.hero_image | default: product.featured_image
+  assign accent_color = product.metafields.bijuteria.accent_color | default: section.settings.accent_color
+  assign accent_light = product.metafields.bijuteria.accent_color_light | default: section.settings.accent_color_light
+
+  assign title_1 = section.settings.title_line_1
+  assign title_2 = section.settings.title_line_2
+  assign title_3 = section.settings.title_line_3
+  assign use_split_title = false
+  if title_1 != blank or title_2 != blank or title_3 != blank
+    assign use_split_title = true
+  endif
+
+  assign hero_desc = section.settings.description
+  if hero_desc == blank
+    assign hero_desc = product.description
+  endif
+
+  assign current_variant = product.selected_or_first_available_variant
+  assign sku = current_variant.sku
+  assign stock_badge = section.settings.stock_badge
+  assign product_form_id = 'bijuteria-product-form-' | append: section.id
+-%}
+
+<section
+  class="bseva-hero"
+  id="bseva-hero-{{ section.id }}"
+  style="--bseva-accent: {{ accent_color }}; --bseva-accent-light: {{ accent_light }};"
+>
+
+  {%- comment -%} ── LEFT: product image ── {%- endcomment -%}
+  <div class="bseva-hero__image-panel">
+    {%- if hero_image -%}
+      <img
+        src="{{ hero_image | image_url: width: 1200 }}"
+        srcset="
+          {{ hero_image | image_url: width: 600 }} 600w,
+          {{ hero_image | image_url: width: 1200 }} 1200w,
+          {{ hero_image | image_url: width: 1800 }} 1800w
+        "
+        sizes="50vw"
+        alt="{{ hero_image.alt | escape | default: product.title | escape }}"
+        loading="eager"
+        width="{{ hero_image.width }}"
+        height="{{ hero_image.height }}"
+        onload="this.classList.add('bseva-loaded')"
+        id="bseva-hero-img-{{ section.id }}"
+      >
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} ── RIGHT: product info + cart ── {%- endcomment -%}
+  <div class="bseva-hero__text-panel">
+
+    {%- if section.settings.category_label != blank -%}
+      <p class="bseva-hero__category bseva-reveal">
+        {{- section.settings.category_label -}}
+      </p>
+    {%- endif -%}
+
+    <h1 class="bseva-hero__title bseva-reveal bseva-reveal--d1">
+      {%- if use_split_title -%}
+        {%- if title_1 != blank -%}{{ title_1 }}<br>{%- endif -%}
+        {%- if title_2 != blank -%}<em>{{ title_2 }}</em><br>{%- endif -%}
+        {%- if title_3 != blank -%}{{ title_3 }}{%- endif -%}
+      {%- else -%}
+        {{ product.title }}
+      {%- endif -%}
+    </h1>
+
+    <p class="bseva-hero__subtitle bseva-reveal bseva-reveal--d2">
+      {%- if sku != blank -%}{{ sku }}{%- endif -%}
+      {%- if sku != blank and stock_badge != blank -%} · {%- endif -%}
+      {%- if stock_badge != blank -%}{{ stock_badge }}{%- endif -%}
+    </p>
+
+    <div class="bseva-ornament bseva-reveal bseva-reveal--d2">
+      <div class="bseva-ornament__line"></div>
+      <div class="bseva-ornament__diamond"></div>
+      <div class="bseva-ornament__line"></div>
+    </div>
+
+    {%- if hero_desc != blank -%}
+      <div class="bseva-hero__description bseva-reveal bseva-reveal--d3">
+        {{ hero_desc }}
+      </div>
+    {%- endif -%}
+
+    {%- comment -%} ── Variant picker ── {%- endcomment -%}
+    {%- unless product.has_only_default_variant -%}
+      <div class="bseva-variant-picker bseva-reveal bseva-reveal--d3" id="bseva-variant-picker-{{ section.id }}">
+        {%- for option in product.options_with_values -%}
+          <div class="bseva-variant-option">
+            <p class="bseva-variant-option__label">{{ option.name }}</p>
+            <div class="bseva-variant-option__values" role="radiogroup" aria-label="{{ option.name }}">
+              {%- for value in option.values -%}
+                {%- assign is_selected = false -%}
+                {%- if option.selected_value == value -%}
+                  {%- assign is_selected = true -%}
+                {%- endif -%}
+                <label class="bseva-variant-value{% if is_selected %} bseva-variant-value--active{% endif %}">
+                  <input
+                    type="radio"
+                    name="options[{{ option.name | escape }}]"
+                    value="{{ value | escape }}"
+                    data-option-index="{{ forloop.parentloop.index0 }}"
+                    {% if is_selected %}checked{% endif %}
+                    form="{{ product_form_id }}"
+                  >
+                  <span>{{ value }}</span>
+                </label>
+              {%- endfor -%}
+            </div>
+          </div>
+        {%- endfor -%}
+      </div>
+    {%- endunless -%}
+
+    {%- comment -%} ── Price ── {%- endcomment -%}
+    <div class="bseva-hero__price-row bseva-reveal bseva-reveal--d3" id="bseva-price-{{ section.id }}">
+      <span class="bseva-price-label">Preț</span>
+      <span class="bseva-price-amount" id="bseva-price-amount-{{ section.id }}">
+        {{ current_variant.price | money_without_currency }}
+      </span>
+      <span class="bseva-price-currency">{{ cart.currency.iso_code }}</span>
+    </div>
+
+    {%- comment -%} ── Add to cart ── {%- endcomment -%}
+    <div class="bseva-reveal bseva-reveal--d4">
+      <product-form>
+        {%- form 'product', product,
+          id: product_form_id,
+          novalidate: 'novalidate',
+          data-type: 'add-to-cart-form'
+        -%}
+          <input
+            type="hidden"
+            name="id"
+            id="bseva-variant-id-{{ section.id }}"
+            value="{{ current_variant.id }}"
+          >
+          <button
+            type="submit"
+            name="add"
+            class="bseva-btn-primary"
+            id="bseva-add-btn-{{ section.id }}"
+            {% unless current_variant.available %}disabled{% endunless %}
+          >
+            <span class="bseva-btn-text">
+              {%- if current_variant.available -%}
+                {{ 'products.product.add_to_cart' | t | default: 'Adaugă în coș' }}
+              {%- else -%}
+                {{ 'products.product.sold_out' | t | default: 'Epuizat' }}
+              {%- endif -%}
+            </span>
+            <span class="bseva-btn-arrow" aria-hidden="true">→</span>
+          </button>
+        {%- endform -%}
+      </product-form>
+
+      <br>
+      <button
+        class="bseva-btn-secondary"
+        onclick="bsevaOpenLightbox('{{ hero_image | image_url: width: 1800 }}')"
+        type="button"
+      >
+        ↗ Mărește imaginea
+      </button>
+    </div>
+
+  </div>
+</section>
+
+{%- comment -%} ── Lightbox & notification — rendered once ── {%- endcomment -%}
+<div class="bseva-lightbox" id="bseva-lightbox" role="dialog" aria-modal="true" aria-label="Imagine mărită">
+  <button class="bseva-lightbox__close" onclick="bsevaCloseLightbox()" aria-label="Închide">×</button>
+  <img id="bseva-lightbox-img" src="" alt="" loading="lazy">
+</div>
+<div class="bseva-notification" id="bseva-notification" role="status" aria-live="polite"></div>
+
+{%- comment -%} ── Variant data for JS ── {%- endcomment -%}
+<script type="application/json" id="bseva-variants-{{ section.id }}">
+  {{ product.variants | json }}
+</script>
+
+<script>
+(function () {
+  'use strict';
+
+  var sectionId = {{ section.id | json }};
+  var variants = JSON.parse(document.getElementById('bseva-variants-' + sectionId).textContent);
+
+  // ── Scroll reveal ────────────────────────────────────────────────────────
+  var revealObs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('bseva-reveal--visible');
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('.bseva-reveal').forEach(function (el) {
+    revealObs.observe(el);
+  });
+
+  window.addEventListener('load', function () {
+    setTimeout(function () {
+      document.querySelectorAll('.bseva-hero .bseva-reveal').forEach(function (el) {
+        el.classList.add('bseva-reveal--visible');
+      });
+    }, 200);
+  });
+
+  // ── Lightbox ─────────────────────────────────────────────────────────────
+  window.bsevaOpenLightbox = function (src) {
+    var lb = document.getElementById('bseva-lightbox');
+    var img = document.getElementById('bseva-lightbox-img');
+    if (!lb || !img) return;
+    img.src = src;
+    lb.classList.add('bseva-lightbox--active');
+    document.body.style.overflow = 'hidden';
+  };
+
+  window.bsevaCloseLightbox = function () {
+    var lb = document.getElementById('bseva-lightbox');
+    if (!lb) return;
+    lb.classList.remove('bseva-lightbox--active');
+    document.body.style.overflow = '';
+  };
+
+  var lb = document.getElementById('bseva-lightbox');
+  if (lb) {
+    lb.addEventListener('click', function (e) {
+      if (e.target === this) window.bsevaCloseLightbox();
+    });
+  }
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') window.bsevaCloseLightbox();
+  });
+
+  // ── Notification ──────────────────────────────────────────────────────────
+  window.bsevaShowNotification = function (msg) {
+    var n = document.getElementById('bseva-notification');
+    if (!n) return;
+    n.textContent = msg;
+    n.classList.add('bseva-notification--show');
+    clearTimeout(n._t);
+    n._t = setTimeout(function () {
+      n.classList.remove('bseva-notification--show');
+    }, 3000);
+  };
+
+  // ── Variant picker ────────────────────────────────────────────────────────
+  var picker = document.getElementById('bseva-variant-picker-' + sectionId);
+  if (!picker) return;
+
+  function findVariant(selectedValues) {
+    return variants.find(function (v) {
+      return selectedValues.every(function (val, i) {
+        return v['option' + (i + 1)] === val;
+      });
+    }) || null;
+  }
+
+  function getSelectedValues() {
+    var values = [];
+    picker.querySelectorAll('.bseva-variant-option').forEach(function (optEl) {
+      var checked = optEl.querySelector('input[type="radio"]:checked');
+      values.push(checked ? checked.value : null);
+    });
+    return values;
+  }
+
+  function updatePrice(variant) {
+    var el = document.getElementById('bseva-price-amount-' + sectionId);
+    if (!el) return;
+    if (!variant) { el.textContent = '—'; return; }
+    // Format price: cents → string matching Shopify's money_without_currency
+    var amount = variant.price / 100;
+    el.textContent = amount.toLocaleString('ro-RO', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    });
+  }
+
+  function updateButton(variant) {
+    var btn = document.getElementById('bseva-add-btn-' + sectionId);
+    var txtEl = btn && btn.querySelector('.bseva-btn-text');
+    if (!btn) return;
+    var strings = window.variantStrings || {};
+
+    if (!variant) {
+      btn.disabled = true;
+      if (txtEl) txtEl.textContent = strings.unavailable || 'Indisponibil';
+    } else if (!variant.available) {
+      btn.disabled = true;
+      if (txtEl) txtEl.textContent = strings.soldOut || 'Epuizat';
+    } else {
+      btn.disabled = false;
+      if (txtEl) txtEl.textContent = strings.addToCart || 'Adaugă în coș';
+    }
+  }
+
+  function updateVariantInput(variant) {
+    var input = document.getElementById('bseva-variant-id-' + sectionId);
+    if (input && variant) input.value = variant.id;
+  }
+
+  function updateURL(variant) {
+    if (!variant || !window.history) return;
+    var url = new URL(window.location.href);
+    url.searchParams.set('variant', variant.id);
+    window.history.replaceState({ variant: variant.id }, '', url.toString());
+  }
+
+  function updatePillStates(variant) {
+    picker.querySelectorAll('.bseva-variant-value').forEach(function (label) {
+      label.classList.toggle(
+        'bseva-variant-value--active',
+        label.querySelector('input[type="radio"]').checked
+      );
+    });
+  }
+
+  function onOptionChange() {
+    var selected = getSelectedValues();
+    var variant = findVariant(selected);
+
+    updateVariantInput(variant);
+    updatePrice(variant);
+    updateButton(variant);
+    updateURL(variant);
+    updatePillStates(variant);
+
+    // Notify Dawn's pubsub so cart drawer and other components stay in sync
+    if (typeof publish !== 'undefined') {
+      publish('variant-change', {
+        data: { sectionId: sectionId, variant: variant }
+      });
+    }
+  }
+
+  picker.querySelectorAll('input[type="radio"]').forEach(function (input) {
+    input.addEventListener('change', onOptionChange);
+  });
+
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Bijuteria Hero",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Imagini"
+    },
+    {
+      "type": "image_picker",
+      "id": "hero_image",
+      "label": "Imagine hero",
+      "info": "Lasă gol pentru a folosi imaginea principală a produsului"
+    },
+    {
+      "type": "header",
+      "content": "Titlu decorativ"
+    },
+    {
+      "type": "text",
+      "id": "title_line_1",
+      "label": "Rând 1",
+      "info": "Ex: Colier — dacă toate rândurile sunt goale, se afișează titlul produsului"
+    },
+    {
+      "type": "text",
+      "id": "title_line_2",
+      "label": "Rând 2 (italic + culoare accent)",
+      "info": "Ex: Ametist"
+    },
+    {
+      "type": "text",
+      "id": "title_line_3",
+      "label": "Rând 3",
+      "info": "Ex: & Topaz"
+    },
+    {
+      "type": "header",
+      "content": "Text"
+    },
+    {
+      "type": "text",
+      "id": "category_label",
+      "label": "Etichetă categorie",
+      "default": "Colecția Artizanală · Argint & Pietre Prețioase"
+    },
+    {
+      "type": "text",
+      "id": "stock_badge",
+      "label": "Badge disponibilitate",
+      "default": "Piesă unică",
+      "info": "Se afișează după SKU. Lasă gol pentru produse cu variante de lungime"
+    },
+    {
+      "type": "richtext",
+      "id": "description",
+      "label": "Descriere scurtă",
+      "info": "Lasă gol pentru a folosi descrierea produsului din Shopify"
+    },
+    {
+      "type": "header",
+      "content": "Culori accent"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Accent (etichete, borduri, diamant ornament)",
+      "default": "#C49A3C",
+      "info": "Suprascrisă per produs de metafield bijuteria.accent_color"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_light",
+      "label": "Accent deschis (titlu italic)",
+      "default": "#7B5EA7",
+      "info": "Suprascrisă per produs de metafield bijuteria.accent_color_light"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bijuteria Hero",
+      "settings": {
+        "title_line_1": "Colier",
+        "title_line_2": "Ametist",
+        "title_line_3": "& Topaz",
+        "category_label": "Colecția Artizanală · Argint & Pietre Prețioase",
+        "stock_badge": "Piesă unică"
+      }
+    }
+  ]
+}
+{% endschema %}

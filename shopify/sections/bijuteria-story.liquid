@@ -1,0 +1,161 @@
+{%- liquid
+  assign accent_color = product.metafields.bijuteria.accent_color | default: section.settings.accent_color
+  assign accent_light = product.metafields.bijuteria.accent_color_light | default: section.settings.accent_color_light
+  assign story_image = section.settings.image | default: product.images[1] | default: product.featured_image
+-%}
+
+<section
+  class="bseva-story"
+  id="bseva-story-{{ section.id }}"
+  style="--bseva-accent: {{ accent_color }}; --bseva-accent-light: {{ accent_light }};"
+>
+
+  {%- comment -%} LEFT — editorial image with quote {%- endcomment -%}
+  <div class="bseva-story__image">
+    {%- if story_image -%}
+      <img
+        src="{{ story_image | image_url: width: 900 }}"
+        srcset="
+          {{ story_image | image_url: width: 600 }} 600w,
+          {{ story_image | image_url: width: 900 }} 900w,
+          {{ story_image | image_url: width: 1200 }} 1200w
+        "
+        sizes="50vw"
+        alt="{{ story_image.alt | escape | default: product.title | escape }}"
+        loading="lazy"
+        width="{{ story_image.width }}"
+        height="{{ story_image.height }}"
+      >
+    {%- endif -%}
+
+    {%- if section.settings.quote != blank -%}
+      <p class="bseva-story__caption">{{ section.settings.quote }}</p>
+    {%- endif -%}
+  </div>
+
+  {%- comment -%} RIGHT — editorial copy {%- endcomment -%}
+  <div class="bseva-story__content">
+
+    {%- if section.settings.label != blank -%}
+      <p class="bseva-story__label bseva-reveal">{{ section.settings.label }}</p>
+    {%- endif -%}
+
+    {%- if section.settings.heading != blank -%}
+      <h2 class="bseva-story__heading bseva-reveal bseva-reveal--d1">
+        {{ section.settings.heading }}
+      </h2>
+    {%- endif -%}
+
+    {%- if section.settings.body_1 != blank -%}
+      <div class="bseva-story__body bseva-reveal bseva-reveal--d2">
+        {{ section.settings.body_1 }}
+      </div>
+    {%- endif -%}
+
+    {%- if section.settings.body_2 != blank -%}
+      <div class="bseva-story__body bseva-reveal bseva-reveal--d3">
+        {{ section.settings.body_2 }}
+      </div>
+    {%- endif -%}
+
+  </div>
+
+</section>
+
+<script>
+(function () {
+  if (typeof IntersectionObserver === 'undefined') return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('bseva-reveal--visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('#bseva-story-{{ section.id }} .bseva-reveal').forEach(function (el) {
+    obs.observe(el);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Bijuteria Poveste",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "header",
+      "content": "Imagine"
+    },
+    {
+      "type": "image_picker",
+      "id": "image",
+      "label": "Imagine editorială",
+      "info": "Lasă gol pentru a folosi a doua imagine a produsului"
+    },
+    {
+      "type": "text",
+      "id": "quote",
+      "label": "Citat suprapus pe imagine",
+      "default": "„O piesă care nu se poartă — se trăiește.""
+    },
+    {
+      "type": "header",
+      "content": "Text editorial"
+    },
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Etichetă secțiune",
+      "default": "Povestea piesei"
+    },
+    {
+      "type": "richtext",
+      "id": "heading",
+      "label": "Titlu secțiune",
+      "info": "Folosește <em> pentru text italic colorat. Ex: Inspirat din <em>grădini antice</em>"
+    },
+    {
+      "type": "richtext",
+      "id": "body_1",
+      "label": "Paragraf 1"
+    },
+    {
+      "type": "richtext",
+      "id": "body_2",
+      "label": "Paragraf 2"
+    },
+    {
+      "type": "header",
+      "content": "Culori"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Culoare accent",
+      "default": "#C49A3C",
+      "info": "Suprascrisă automat de metafield-ul bijuteria.accent_color al produsului"
+    },
+    {
+      "type": "color",
+      "id": "accent_color_light",
+      "label": "Culoare accent deschisă (em)",
+      "default": "#A88EC4",
+      "info": "Suprascrisă automat de metafield-ul bijuteria.accent_color_light al produsului"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bijuteria Poveste",
+      "settings": {
+        "quote": "„O piesă care nu se poartă — se trăiește."",
+        "label": "Povestea piesei",
+        "body_1": "<p>Florile de argint s-au născut în atelierul nostru din București, lovite manual și cizelate timp de zile. Fiecare petală poartă urmele degetelor meșterului — imperfecțiunea aceea vie, care face diferența între un obiect și o bijuterie.</p>",
+        "body_2": "<p>Ametistul violet vine din mine braziliene cu peste 500 de milioane de ani vechime. Topazul fumuriu — din Sri Lanka. Împreună, compun o armonie de culori care amintește de apusuri de toamnă.</p>"
+      }
+    }
+  ]
+}
+{% endschema %}

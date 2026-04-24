@@ -1,0 +1,273 @@
+{%- liquid
+  assign accent_color = product.metafields.bijuteria.accent_color | default: section.settings.accent_color
+  assign left_blocks = section.blocks | where: 'type', 'spec' | where: 'settings.column', 'left'
+  assign right_blocks = section.blocks | where: 'type', 'spec' | where: 'settings.column', 'right'
+-%}
+
+<section
+  class="bseva-specs"
+  id="bseva-specs-{{ section.id }}"
+  style="--bseva-accent: {{ accent_color }};"
+>
+
+  <div class="bseva-specs__grid bseva-reveal">
+
+    {%- comment -%} COLOANA STÂNGA {%- endcomment -%}
+    <div class="bseva-specs__block">
+      <p class="bseva-specs__block-title">
+        {{ section.settings.col1_title | default: 'Specificații tehnice' }}
+      </p>
+
+      {%- for block in left_blocks -%}
+        {%- liquid
+          assign mf_value = blank
+          if block.settings.metafield_key != blank
+            assign mf_parts = block.settings.metafield_key | split: '.'
+            assign mf_ns = mf_parts[0]
+            assign mf_k = mf_parts[1]
+            assign mf_value = product.metafields[mf_ns][mf_k] | strip_html | strip
+          endif
+          assign spec_value = mf_value | default: block.settings.manual_value
+        -%}
+        {%- if block.settings.key != blank and spec_value != blank -%}
+          <div class="bseva-spec-row" {{ block.shopify_attributes }}>
+            <span class="bseva-spec-row__key">{{ block.settings.key }}</span>
+            <span class="bseva-spec-row__value">{{ spec_value }}</span>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <p style="color: var(--bseva-mid); font-size: 13px; font-family: 'Jost', sans-serif;">
+          Adaugă specificații din customizatorul temei.
+        </p>
+      {%- endfor -%}
+    </div>
+
+    {%- comment -%} COLOANA DREAPTA {%- endcomment -%}
+    <div class="bseva-specs__block">
+      <p class="bseva-specs__block-title">
+        {{ section.settings.col2_title | default: 'Îngrijire & Certificare' }}
+      </p>
+
+      {%- for block in right_blocks -%}
+        {%- liquid
+          assign mf_value = blank
+          if block.settings.metafield_key != blank
+            assign mf_parts = block.settings.metafield_key | split: '.'
+            assign mf_ns = mf_parts[0]
+            assign mf_k = mf_parts[1]
+            assign mf_value = product.metafields[mf_ns][mf_k] | strip_html | strip
+          endif
+          assign spec_value = mf_value | default: block.settings.manual_value
+        -%}
+        {%- if block.settings.key != blank and spec_value != blank -%}
+          <div class="bseva-spec-row" {{ block.shopify_attributes }}>
+            <span class="bseva-spec-row__key">{{ block.settings.key }}</span>
+            <span class="bseva-spec-row__value">{{ spec_value }}</span>
+          </div>
+        {%- endif -%}
+      {%- else -%}
+        <p style="color: var(--bseva-mid); font-size: 13px; font-family: 'Jost', sans-serif;">
+          Adaugă specificații din customizatorul temei.
+        </p>
+      {%- endfor -%}
+    </div>
+
+  </div>
+</section>
+
+<script>
+(function () {
+  if (typeof IntersectionObserver === 'undefined') return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('bseva-reveal--visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('#bseva-specs-{{ section.id }} .bseva-reveal').forEach(function (el) {
+    obs.observe(el);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Bijuteria Specificații",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "col1_title",
+      "label": "Titlu coloana stânga",
+      "default": "Specificații tehnice"
+    },
+    {
+      "type": "text",
+      "id": "col2_title",
+      "label": "Titlu coloana dreapta",
+      "default": "Îngrijire & Certificare"
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Culoare accent",
+      "default": "#C49A3C",
+      "info": "Suprascrisă automat de metafield-ul bijuteria.accent_color al produsului"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "spec",
+      "name": "Specificație",
+      "settings": [
+        {
+          "type": "text",
+          "id": "key",
+          "label": "Etichetă",
+          "info": "Ex: Lungime colier"
+        },
+        {
+          "type": "select",
+          "id": "column",
+          "label": "Coloana",
+          "options": [
+            { "value": "left", "label": "Stânga — Specificații tehnice" },
+            { "value": "right", "label": "Dreapta — Îngrijire & Certificare" }
+          ],
+          "default": "left"
+        },
+        {
+          "type": "text",
+          "id": "metafield_key",
+          "label": "Cheie metafield (opțional)",
+          "info": "Format: namespace.cheie — Ex: bijuteria.lungime_colier. Dacă produsul are acest metafield, valoarea lui are prioritate."
+        },
+        {
+          "type": "text",
+          "id": "manual_value",
+          "label": "Valoare manuală (fallback)",
+          "info": "Afișată dacă metafield-ul lipsește sau e gol"
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bijuteria Specificații",
+      "blocks": [
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Lungime colier",
+            "column": "left",
+            "metafield_key": "bijuteria.lungime_colier",
+            "manual_value": "57 cm"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Lungime franjuri",
+            "column": "left",
+            "metafield_key": "bijuteria.lungime_franjuri",
+            "manual_value": "~18 cm"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Nr. șiruri ametist",
+            "column": "left",
+            "metafield_key": "bijuteria.nr_siruri",
+            "manual_value": "5 șiruri"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Metal",
+            "column": "left",
+            "metafield_key": "bijuteria.metal",
+            "manual_value": "Argint 925‰"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Închizătoare",
+            "column": "left",
+            "metafield_key": "bijuteria.inchizatoare",
+            "manual_value": "Toggle argint"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Disponibilitate",
+            "column": "left",
+            "metafield_key": "bijuteria.disponibilitate",
+            "manual_value": "Piesă unică"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Curățare",
+            "column": "right",
+            "metafield_key": "bijuteria.curatare",
+            "manual_value": "Lavetă moale, fără abrazivi"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Depozitare",
+            "column": "right",
+            "metafield_key": "bijuteria.depozitare",
+            "manual_value": "Cutie dublată cu catifea"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Evitați",
+            "column": "right",
+            "metafield_key": "bijuteria.evitati",
+            "manual_value": "Umiditate, parfum, UV intens"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Certificat autenticitate",
+            "column": "right",
+            "metafield_key": "bijuteria.certificat",
+            "manual_value": "Inclus"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Ambalaj cadou",
+            "column": "right",
+            "metafield_key": "bijuteria.ambalaj",
+            "manual_value": "Cutie artizanală, inclusă"
+          }
+        },
+        {
+          "type": "spec",
+          "settings": {
+            "key": "Livrare",
+            "column": "right",
+            "metafield_key": "bijuteria.livrare",
+            "manual_value": "3–5 zile lucrătoare"
+          }
+        }
+      ]
+    }
+  ]
+}
+{% endschema %}

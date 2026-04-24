@@ -1,0 +1,113 @@
+{%- liquid
+  assign accent_color = product.metafields.bijuteria.accent_color | default: section.settings.accent_color
+  assign image_limit = section.settings.image_limit | default: 3
+-%}
+
+<section
+  class="bseva-gallery"
+  id="bseva-gallery-{{ section.id }}"
+  style="--bseva-accent: {{ accent_color }};"
+>
+
+  <div class="bseva-gallery__header">
+    <span class="bseva-section-label">
+      {{- section.settings.label | default: 'Galerie' }} — {{ product.images.size }}
+      {%- if product.images.size == 1 %} imagine{%- else %} imagini{%- endif -%}
+    </span>
+    <span class="bseva-gallery__hint">{{ section.settings.hint | default: 'Click pentru detalii' }}</span>
+  </div>
+
+  <div class="bseva-gallery__grid bseva-reveal">
+    {%- for image in product.images limit: image_limit -%}
+      <div
+        class="bseva-gallery__item"
+        onclick="bsevaOpenLightbox('{{ image | image_url: width: 1800 }}')"
+        role="button"
+        tabindex="0"
+        aria-label="Mărește imaginea {{ forloop.index }}"
+        onkeydown="if(event.key==='Enter'||event.key===' ')bsevaOpenLightbox('{{ image | image_url: width: 1800 }}')"
+      >
+        <img
+          src="{{ image | image_url: width: 800 }}"
+          srcset="
+            {{ image | image_url: width: 400 }} 400w,
+            {{ image | image_url: width: 800 }} 800w,
+            {{ image | image_url: width: 1200 }} 1200w
+          "
+          sizes="{% if forloop.first %}40vw{% else %}20vw{% endif %}"
+          alt="{{ image.alt | escape | default: product.title | escape }}"
+          loading="lazy"
+          width="{{ image.width }}"
+          height="{{ image.height }}"
+        >
+        <div class="bseva-gallery__overlay" aria-hidden="true"></div>
+      </div>
+    {%- else -%}
+      <p style="color: var(--bseva-mid); padding: 40px; font-family: 'Jost', sans-serif;">
+        Nicio imagine adăugată produsului.
+      </p>
+    {%- endfor -%}
+  </div>
+
+</section>
+
+<script>
+// Re-observe any reveal elements added by this section
+(function () {
+  if (typeof IntersectionObserver === 'undefined') return;
+  var obs = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) {
+        e.target.classList.add('bseva-reveal--visible');
+        obs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.12 });
+
+  document.querySelectorAll('#bseva-gallery-{{ section.id }} .bseva-reveal').forEach(function (el) {
+    obs.observe(el);
+  });
+})();
+</script>
+
+{% schema %}
+{
+  "name": "Bijuteria Galerie",
+  "tag": "div",
+  "settings": [
+    {
+      "type": "text",
+      "id": "label",
+      "label": "Etichetă secțiune",
+      "default": "Galerie"
+    },
+    {
+      "type": "text",
+      "id": "hint",
+      "label": "Text hint",
+      "default": "Click pentru detalii"
+    },
+    {
+      "type": "range",
+      "id": "image_limit",
+      "min": 1,
+      "max": 6,
+      "step": 1,
+      "label": "Număr maxim de imagini afișate",
+      "default": 3
+    },
+    {
+      "type": "color",
+      "id": "accent_color",
+      "label": "Culoare accent",
+      "default": "#C49A3C",
+      "info": "Suprascrisă automat de metafield-ul bijuteria.accent_color al produsului"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Bijuteria Galerie"
+    }
+  ]
+}
+{% endschema %}

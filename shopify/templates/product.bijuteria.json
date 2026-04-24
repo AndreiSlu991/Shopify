@@ -1,0 +1,174 @@
+{
+  "sections": {
+    "bijuteria_hero": {
+      "type": "bijuteria-hero",
+      "settings": {
+        "title_line_1": "Colier",
+        "title_line_2": "Ametist",
+        "title_line_3": "& Topaz",
+        "category_label": "Colecția Artizanală · Argint & Pietre Prețioase",
+        "stock_badge": "Piesă unică",
+        "accent_color": "#C49A3C",
+        "accent_color_light": "#7B5EA7"
+      }
+    },
+    "bijuteria_gallery": {
+      "type": "bijuteria-gallery",
+      "settings": {
+        "label": "Galerie",
+        "hint": "Click pentru detalii",
+        "image_limit": 3,
+        "accent_color": "#C49A3C"
+      }
+    },
+    "bijuteria_story": {
+      "type": "bijuteria-story",
+      "settings": {
+        "quote": "„O piesă care nu se poartă — se trăiește.”",
+        "label": "Povestea piesei",
+        "body_1": "<p>Florile de argint s-au născut în atelierul nostru din București, lovite manual și cizelate timp de zile. Fiecare petală poartă urmele degetelor meșterului — imperfecțiunea aceea vie, care face diferența între un obiect și o bijuterie.</p>",
+        "body_2": "<p>Ametistul violet vine din mine braziliene cu peste 500 de milioane de ani vechime. Topazul fumuriu — din Sri Lanka. Împreuă, compun o armonie de culori care amintește de apusuri de toamnă.</p>",
+        "accent_color": "#C49A3C",
+        "accent_color_light": "#A88EC4"
+      }
+    },
+    "bijuteria_specs": {
+      "type": "bijuteria-specs",
+      "blocks": {
+        "spec_lungime_colier": {
+          "type": "spec",
+          "settings": {
+            "key": "Lungime colier",
+            "column": "left",
+            "metafield_key": "bijuteria.lungime_colier",
+            "manual_value": "57 cm"
+          }
+        },
+        "spec_lungime_franjuri": {
+          "type": "spec",
+          "settings": {
+            "key": "Lungime franjuri",
+            "column": "left",
+            "metafield_key": "bijuteria.lungime_franjuri",
+            "manual_value": "~18 cm"
+          }
+        },
+        "spec_nr_siruri": {
+          "type": "spec",
+          "settings": {
+            "key": "Nr. șiruri ametist",
+            "column": "left",
+            "metafield_key": "bijuteria.nr_siruri",
+            "manual_value": "5 șiruri"
+          }
+        },
+        "spec_metal": {
+          "type": "spec",
+          "settings": {
+            "key": "Metal",
+            "column": "left",
+            "metafield_key": "bijuteria.metal",
+            "manual_value": "Argint 925‰"
+          }
+        },
+        "spec_inchizatoare": {
+          "type": "spec",
+          "settings": {
+            "key": "Închizătoare",
+            "column": "left",
+            "metafield_key": "bijuteria.inchizatoare",
+            "manual_value": "Toggle argint"
+          }
+        },
+        "spec_disponibilitate": {
+          "type": "spec",
+          "settings": {
+            "key": "Disponibilitate",
+            "column": "left",
+            "metafield_key": "bijuteria.disponibilitate",
+            "manual_value": "Piesă unică"
+          }
+        },
+        "spec_curatare": {
+          "type": "spec",
+          "settings": {
+            "key": "Curățare",
+            "column": "right",
+            "metafield_key": "bijuteria.curatare",
+            "manual_value": "Lavetă moale, fără abrazivi"
+          }
+        },
+        "spec_depozitare": {
+          "type": "spec",
+          "settings": {
+            "key": "Depozitare",
+            "column": "right",
+            "metafield_key": "bijuteria.depozitare",
+            "manual_value": "Cutie dublătă cu catifea"
+          }
+        },
+        "spec_evitati": {
+          "type": "spec",
+          "settings": {
+            "key": "Evitați",
+            "column": "right",
+            "metafield_key": "bijuteria.evitati",
+            "manual_value": "Umiditate, parfum, UV intens"
+          }
+        },
+        "spec_certificat": {
+          "type": "spec",
+          "settings": {
+            "key": "Certificat autenticitate",
+            "column": "right",
+            "metafield_key": "bijuteria.certificat",
+            "manual_value": "Inclus"
+          }
+        },
+        "spec_ambalaj": {
+          "type": "spec",
+          "settings": {
+            "key": "Ambalaj cadou",
+            "column": "right",
+            "metafield_key": "bijuteria.ambalaj",
+            "manual_value": "Cutie artizanală, inclusă"
+          }
+        },
+        "spec_livrare": {
+          "type": "spec",
+          "settings": {
+            "key": "Livrare",
+            "column": "right",
+            "metafield_key": "bijuteria.livrare",
+            "manual_value": "3–5 zile lucrătoare"
+          }
+        }
+      },
+      "block_order": [
+        "spec_lungime_colier",
+        "spec_lungime_franjuri",
+        "spec_nr_siruri",
+        "spec_metal",
+        "spec_inchizatoare",
+        "spec_disponibilitate",
+        "spec_curatare",
+        "spec_depozitare",
+        "spec_evitati",
+        "spec_certificat",
+        "spec_ambalaj",
+        "spec_livrare"
+      ],
+      "settings": {
+        "col1_title": "Specificații tehnice",
+        "col2_title": "Îngrijire & Certificare",
+        "accent_color": "#C49A3C"
+      }
+    }
+  },
+  "order": [
+    "bijuteria_hero",
+    "bijuteria_gallery",
+    "bijuteria_story",
+    "bijuteria_specs"
+  ]
+}
