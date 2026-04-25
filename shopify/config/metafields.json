@@ -1,0 +1,97 @@
+{
+  "_instructions": [
+    "Acest fișier definește metafield-urile namespace-ului 'bijuteria' pentru produse.",
+    "Pentru a le activa în admin-ul Shopify (pagina de produs → câmpuri personalizate),",
+    "mergi la: Admin Shopify → Setări → Date personalizate → Produse",
+    "și adaugă fiecare definiție de mai jos.",
+    "Alternativ, rulează scriptul scripts/setup-metafields.js cu token-ul Admin API."
+  ],
+  "ownerType": "PRODUCT",
+  "namespace": "bijuteria",
+  "definitions": [
+    {
+      "name": "Lungime colier",
+      "key": "lungime_colier",
+      "type": "single_line_text_field",
+      "description": "Lungimea totală a colierului (ex: 57 cm)"
+    },
+    {
+      "name": "Lungime franjuri",
+      "key": "lungime_franjuri",
+      "type": "single_line_text_field",
+      "description": "Lungimea franjurilor sau pandantivelor (ex: ~18 cm)"
+    },
+    {
+      "name": "Nr. șiruri ametist",
+      "key": "nr_siruri",
+      "type": "single_line_text_field",
+      "description": "Numărul de șiruri de pietre (ex: 5 șiruri)"
+    },
+    {
+      "name": "Metal",
+      "key": "metal",
+      "type": "single_line_text_field",
+      "description": "Tipul de metal folosit (ex: Argint 925‰)"
+    },
+    {
+      "name": "Închizătoare",
+      "key": "inchizatoare",
+      "type": "single_line_text_field",
+      "description": "Tipul de închizătoare (ex: Toggle argint)"
+    },
+    {
+      "name": "Disponibilitate",
+      "key": "disponibilitate",
+      "type": "single_line_text_field",
+      "description": "Disponibilitate produs (ex: Piesă unică, În stoc)"
+    },
+    {
+      "name": "Curățare",
+      "key": "curatare",
+      "type": "single_line_text_field",
+      "description": "Instrucțiuni de curățare (ex: Lavetă moale, fără abrazivi)"
+    },
+    {
+      "name": "Depozitare",
+      "key": "depozitare",
+      "type": "single_line_text_field",
+      "description": "Instrucțiuni de depozitare (ex: Cutie dublată cu catifea)"
+    },
+    {
+      "name": "Evitați",
+      "key": "evitati",
+      "type": "single_line_text_field",
+      "description": "Ce trebuie evitat (ex: Umiditate, parfum, UV intens)"
+    },
+    {
+      "name": "Certificat autenticitate",
+      "key": "certificat",
+      "type": "single_line_text_field",
+      "description": "Dacă include certificat (ex: Inclus)"
+    },
+    {
+      "name": "Ambalaj cadou",
+      "key": "ambalaj",
+      "type": "single_line_text_field",
+      "description": "Tipul de ambalaj (ex: Cutie artizanală, inclusă)"
+    },
+    {
+      "name": "Livrare",
+      "key": "livrare",
+      "type": "single_line_text_field",
+      "description": "Termen de livrare (ex: 3–5 zile lucrătoare)"
+    },
+    {
+      "name": "Culoare accent",
+      "key": "accent_color",
+      "type": "color",
+      "description": "Culoarea principală de accent pentru pagina produsului (hex, ex: #C49A3C)"
+    },
+    {
+      "name": "Culoare accent deschis",
+      "key": "accent_color_light",
+      "type": "color",
+      "description": "Culoarea secundară de accent (hex, ex: #A88EC4)"
+    }
+  ]
+}
