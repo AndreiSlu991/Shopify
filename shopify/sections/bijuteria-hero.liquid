@@ -4,7 +4,6 @@
   <script src="{{ 'theme-editor.js' | asset_url }}" defer="defer"></script>
 {%- endif -%}
 
-{%- comment -%} ── SEO: Product structured data ── {%- endcomment -%}
 <script type="application/ld+json">
   {{ product | structured_data }}
 </script>
@@ -31,6 +30,13 @@
   assign sku = current_variant.sku
   assign stock_badge = section.settings.stock_badge
   assign product_form_id = 'bijuteria-product-form-' | append: section.id
+
+  assign carousel_blocks = section.blocks | where: 'type', 'carousel_image'
+  assign spec_blocks = section.blocks | where: 'type', 'spec'
+  assign spec_tab1 = spec_blocks | where: 'settings.tab', 'specificatii'
+  assign spec_tab2 = spec_blocks | where: 'settings.tab', 'masuratori'
+  assign spec_tab3 = spec_blocks | where: 'settings.tab', 'ingrijire'
+  assign total_slides = carousel_blocks | size | plus: 1
 -%}
 
 <section
@@ -39,24 +45,61 @@
   style="--bseva-accent: {{ accent_color }}; --bseva-accent-light: {{ accent_light }};"
 >
 
-  {%- comment -%} ── LEFT: product image ── {%- endcomment -%}
+  {%- comment -%} ── LEFT: carousel ── {%- endcomment -%}
   <div class="bseva-hero__image-panel">
-    {%- if hero_image -%}
-      <img
-        src="{{ hero_image | image_url: width: 1200 }}"
-        srcset="
-          {{ hero_image | image_url: width: 600 }} 600w,
-          {{ hero_image | image_url: width: 1200 }} 1200w,
-          {{ hero_image | image_url: width: 1800 }} 1800w
-        "
-        sizes="50vw"
-        alt="{{ hero_image.alt | escape | default: product.title | escape }}"
-        loading="eager"
-        width="{{ hero_image.width }}"
-        height="{{ hero_image.height }}"
-        onload="this.classList.add('bseva-loaded')"
-        id="bseva-hero-img-{{ section.id }}"
-      >
+    <div class="bseva-carousel" id="bseva-carousel-{{ section.id }}">
+
+      <div class="bseva-carousel__slide bseva-carousel__slide--active">
+        {%- if hero_image -%}
+          <img
+            src="{{ hero_image | image_url: width: 1200 }}"
+            srcset="
+              {{ hero_image | image_url: width: 600 }} 600w,
+              {{ hero_image | image_url: width: 1200 }} 1200w,
+              {{ hero_image | image_url: width: 1800 }} 1800w
+            "
+            sizes="50vw"
+            alt="{{ hero_image.alt | escape | default: product.title | escape }}"
+            loading="eager"
+            width="{{ hero_image.width }}"
+            height="{{ hero_image.height }}"
+          >
+        {%- endif -%}
+      </div>
+
+      {%- for block in carousel_blocks -%}
+        {%- if block.settings.image != blank -%}
+          <div class="bseva-carousel__slide" {{ block.shopify_attributes }}>
+            <img
+              src="{{ block.settings.image | image_url: width: 1200 }}"
+              srcset="
+                {{ block.settings.image | image_url: width: 600 }} 600w,
+                {{ block.settings.image | image_url: width: 1200 }} 1200w,
+                {{ block.settings.image | image_url: width: 1800 }} 1800w
+              "
+              sizes="50vw"
+              alt="{{ block.settings.image.alt | escape | default: product.title | escape }}"
+              loading="lazy"
+              width="{{ block.settings.image.width }}"
+              height="{{ block.settings.image.height }}"
+            >
+          </div>
+        {%- endif -%}
+      {%- endfor -%}
+
+    </div>
+
+    {%- if total_slides > 1 -%}
+      <div class="bseva-carousel__dots" id="bseva-carousel-dots-{{ section.id }}">
+        {%- for i in (1..total_slides) -%}
+          <button
+            class="bseva-carousel__dot{% if forloop.first %} bseva-carousel__dot--active{% endif %}"
+            data-index="{{ forloop.index0 }}"
+            aria-label="Slide {{ forloop.index }}"
+            type="button"
+          ></button>
+        {%- endfor -%}
+      </div>
     {%- endif -%}
   </div>
 
@@ -97,7 +140,6 @@
       </div>
     {%- endif -%}
 
-    {%- comment -%} ── Variant picker ── {%- endcomment -%}
     {%- unless product.has_only_default_variant -%}
       <div class="bseva-variant-picker bseva-reveal bseva-reveal--d3" id="bseva-variant-picker-{{ section.id }}">
         {%- for option in product.options_with_values -%}
@@ -106,9 +148,7 @@
             <div class="bseva-variant-option__values" role="radiogroup" aria-label="{{ option.name }}">
               {%- for value in option.values -%}
                 {%- assign is_selected = false -%}
-                {%- if option.selected_value == value -%}
-                  {%- assign is_selected = true -%}
-                {%- endif -%}
+                {%- if option.selected_value == value -%}{%- assign is_selected = true -%}{%- endif -%}
                 <label class="bseva-variant-value{% if is_selected %} bseva-variant-value--active{% endif %}">
                   <input
                     type="radio"
@@ -127,7 +167,6 @@
       </div>
     {%- endunless -%}
 
-    {%- comment -%} ── Price ── {%- endcomment -%}
     <div class="bseva-hero__price-row bseva-reveal bseva-reveal--d3" id="bseva-price-{{ section.id }}">
       <span class="bseva-price-label">Preț</span>
       <span class="bseva-price-amount" id="bseva-price-amount-{{ section.id }}">
@@ -136,7 +175,6 @@
       <span class="bseva-price-currency">{{ cart.currency.iso_code }}</span>
     </div>
 
-    {%- comment -%} ── Add to cart ── {%- endcomment -%}
     <div class="bseva-reveal bseva-reveal--d4">
       <product-form>
         {%- form 'product', product,
@@ -144,12 +182,7 @@
           novalidate: 'novalidate',
           data-type: 'add-to-cart-form'
         -%}
-          <input
-            type="hidden"
-            name="id"
-            id="bseva-variant-id-{{ section.id }}"
-            value="{{ current_variant.id }}"
-          >
+          <input type="hidden" name="id" id="bseva-variant-id-{{ section.id }}" value="{{ current_variant.id }}">
           <button
             type="submit"
             name="add"
@@ -179,17 +212,89 @@
       </button>
     </div>
 
+    {%- comment -%} ── Inline specs tabs ── {%- endcomment -%}
+    {%- if spec_blocks.size > 0 -%}
+      <div class="bseva-hero__tabs bseva-reveal bseva-reveal--d4" id="bseva-tabs-{{ section.id }}">
+        <div class="bseva-tabs__nav">
+          <button class="bseva-tabs__btn bseva-tabs__btn--active" data-tab="specificatii" type="button">Specificații</button>
+          <button class="bseva-tabs__btn" data-tab="masuratori" type="button">Măsurători</button>
+          <button class="bseva-tabs__btn" data-tab="ingrijire" type="button">Îngrijire</button>
+        </div>
+
+        <div class="bseva-tabs__panel bseva-tabs__panel--active" data-tab="specificatii">
+          {%- for block in spec_tab1 -%}
+            {%- liquid
+              assign mf_value = blank
+              if block.settings.metafield_key != blank
+                assign mf_parts = block.settings.metafield_key | split: '.'
+                assign mf_ns = mf_parts[0]
+                assign mf_k = mf_parts[1]
+                assign mf_value = product.metafields[mf_ns][mf_k] | strip_html | strip
+              endif
+              assign spec_value = mf_value | default: block.settings.manual_value
+            -%}
+            {%- if block.settings.key != blank and spec_value != blank -%}
+              <div class="bseva-spec-row" {{ block.shopify_attributes }}>
+                <span class="bseva-spec-row__key">{{ block.settings.key }}</span>
+                <span class="bseva-spec-row__value">{{ spec_value }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <div class="bseva-tabs__panel" data-tab="masuratori">
+          {%- for block in spec_tab2 -%}
+            {%- liquid
+              assign mf_value = blank
+              if block.settings.metafield_key != blank
+                assign mf_parts = block.settings.metafield_key | split: '.'
+                assign mf_ns = mf_parts[0]
+                assign mf_k = mf_parts[1]
+                assign mf_value = product.metafields[mf_ns][mf_k] | strip_html | strip
+              endif
+              assign spec_value = mf_value | default: block.settings.manual_value
+            -%}
+            {%- if block.settings.key != blank and spec_value != blank -%}
+              <div class="bseva-spec-row" {{ block.shopify_attributes }}>
+                <span class="bseva-spec-row__key">{{ block.settings.key }}</span>
+                <span class="bseva-spec-row__value">{{ spec_value }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+
+        <div class="bseva-tabs__panel" data-tab="ingrijire">
+          {%- for block in spec_tab3 -%}
+            {%- liquid
+              assign mf_value = blank
+              if block.settings.metafield_key != blank
+                assign mf_parts = block.settings.metafield_key | split: '.'
+                assign mf_ns = mf_parts[0]
+                assign mf_k = mf_parts[1]
+                assign mf_value = product.metafields[mf_ns][mf_k] | strip_html | strip
+              endif
+              assign spec_value = mf_value | default: block.settings.manual_value
+            -%}
+            {%- if block.settings.key != blank and spec_value != blank -%}
+              <div class="bseva-spec-row" {{ block.shopify_attributes }}>
+                <span class="bseva-spec-row__key">{{ block.settings.key }}</span>
+                <span class="bseva-spec-row__value">{{ spec_value }}</span>
+              </div>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
   </div>
 </section>
 
-{%- comment -%} ── Lightbox & notification — rendered once ── {%- endcomment -%}
 <div class="bseva-lightbox" id="bseva-lightbox" role="dialog" aria-modal="true" aria-label="Imagine mărită">
   <button class="bseva-lightbox__close" onclick="bsevaCloseLightbox()" aria-label="Închide">×</button>
   <img id="bseva-lightbox-img" src="" alt="" loading="lazy">
 </div>
 <div class="bseva-notification" id="bseva-notification" role="status" aria-live="polite"></div>
 
-{%- comment -%} ── Variant data for JS ── {%- endcomment -%}
 <script type="application/json" id="bseva-variants-{{ section.id }}">
   {{ product.variants | json }}
 </script>
@@ -222,6 +327,49 @@
       });
     }, 200);
   });
+
+  // ── Carousel ─────────────────────────────────────────────────────────────
+  var carouselEl = document.getElementById('bseva-carousel-' + sectionId);
+  if (carouselEl) {
+    var slides = Array.from(carouselEl.querySelectorAll('.bseva-carousel__slide'));
+    var dotsEl = document.getElementById('bseva-carousel-dots-' + sectionId);
+    var dots = dotsEl ? Array.from(dotsEl.querySelectorAll('.bseva-carousel__dot')) : [];
+    var currentSlide = 0;
+    var slideTimer = null;
+
+    function goToSlide(index) {
+      if (slides.length <= 1) return;
+      var prev = slides[currentSlide];
+      prev.classList.remove('bseva-carousel__slide--active');
+      if (dots[currentSlide]) dots[currentSlide].classList.remove('bseva-carousel__dot--active');
+
+      currentSlide = ((index % slides.length) + slides.length) % slides.length;
+      var next = slides[currentSlide];
+
+      // Force the zoom-out animation to replay
+      var img = next.querySelector('img');
+      if (img) {
+        img.style.animationName = 'none';
+        void img.offsetWidth;
+        img.style.animationName = '';
+      }
+
+      next.classList.add('bseva-carousel__slide--active');
+      if (dots[currentSlide]) dots[currentSlide].classList.add('bseva-carousel__dot--active');
+    }
+
+    if (slides.length > 1) {
+      slideTimer = setInterval(function () { goToSlide(currentSlide + 1); }, 5000);
+
+      dots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          clearInterval(slideTimer);
+          goToSlide(parseInt(this.getAttribute('data-index'), 10));
+          slideTimer = setInterval(function () { goToSlide(currentSlide + 1); }, 5000);
+        });
+      });
+    }
+  }
 
   // ── Lightbox ─────────────────────────────────────────────────────────────
   window.bsevaOpenLightbox = function (src) {
@@ -258,10 +406,26 @@
     n.textContent = msg;
     n.classList.add('bseva-notification--show');
     clearTimeout(n._t);
-    n._t = setTimeout(function () {
-      n.classList.remove('bseva-notification--show');
-    }, 3000);
+    n._t = setTimeout(function () { n.classList.remove('bseva-notification--show'); }, 3000);
   };
+
+  // ── Tabs ─────────────────────────────────────────────────────────────────
+  var tabsEl = document.getElementById('bseva-tabs-' + sectionId);
+  if (tabsEl) {
+    var tabBtns = Array.from(tabsEl.querySelectorAll('.bseva-tabs__btn'));
+    var tabPanels = Array.from(tabsEl.querySelectorAll('.bseva-tabs__panel'));
+
+    tabBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var target = this.getAttribute('data-tab');
+        tabBtns.forEach(function (b) { b.classList.remove('bseva-tabs__btn--active'); });
+        tabPanels.forEach(function (p) { p.classList.remove('bseva-tabs__panel--active'); });
+        this.classList.add('bseva-tabs__btn--active');
+        var panel = tabsEl.querySelector('.bseva-tabs__panel[data-tab="' + target + '"]');
+        if (panel) panel.classList.add('bseva-tabs__panel--active');
+      });
+    });
+  }
 
   // ── Variant picker ────────────────────────────────────────────────────────
   var picker = document.getElementById('bseva-variant-picker-' + sectionId);
@@ -269,9 +433,7 @@
 
   function findVariant(selectedValues) {
     return variants.find(function (v) {
-      return selectedValues.every(function (val, i) {
-        return v['option' + (i + 1)] === val;
-      });
+      return selectedValues.every(function (val, i) { return v['option' + (i + 1)] === val; });
     }) || null;
   }
 
@@ -288,12 +450,7 @@
     var el = document.getElementById('bseva-price-amount-' + sectionId);
     if (!el) return;
     if (!variant) { el.textContent = '—'; return; }
-    // Format price: cents → string matching Shopify's money_without_currency
-    var amount = variant.price / 100;
-    el.textContent = amount.toLocaleString('ro-RO', {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    });
+    el.textContent = (variant.price / 100).toLocaleString('ro-RO', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
   }
 
   function updateButton(variant) {
@@ -301,7 +458,6 @@
     var txtEl = btn && btn.querySelector('.bseva-btn-text');
     if (!btn) return;
     var strings = window.variantStrings || {};
-
     if (!variant) {
       btn.disabled = true;
       if (txtEl) txtEl.textContent = strings.unavailable || 'Indisponibil';
@@ -326,30 +482,18 @@
     window.history.replaceState({ variant: variant.id }, '', url.toString());
   }
 
-  function updatePillStates(variant) {
-    picker.querySelectorAll('.bseva-variant-value').forEach(function (label) {
-      label.classList.toggle(
-        'bseva-variant-value--active',
-        label.querySelector('input[type="radio"]').checked
-      );
-    });
-  }
-
   function onOptionChange() {
     var selected = getSelectedValues();
     var variant = findVariant(selected);
-
     updateVariantInput(variant);
     updatePrice(variant);
     updateButton(variant);
     updateURL(variant);
-    updatePillStates(variant);
-
-    // Notify Dawn's pubsub so cart drawer and other components stay in sync
+    picker.querySelectorAll('.bseva-variant-value').forEach(function (label) {
+      label.classList.toggle('bseva-variant-value--active', label.querySelector('input[type="radio"]').checked);
+    });
     if (typeof publish !== 'undefined') {
-      publish('variant-change', {
-        data: { sectionId: sectionId, variant: variant }
-      });
+      publish('variant-change', { data: { sectionId: sectionId, variant: variant } });
     }
   }
 
@@ -372,8 +516,8 @@
     {
       "type": "image_picker",
       "id": "hero_image",
-      "label": "Imagine hero",
-      "info": "Lasă gol pentru a folosi imaginea principală a produsului"
+      "label": "Imagine hero principală",
+      "info": "Prima imagine din carusel. Lasă gol pentru imaginea principală a produsului."
     },
     {
       "type": "header",
@@ -437,6 +581,53 @@
       "label": "Accent deschis (titlu italic)",
       "default": "#7B5EA7",
       "info": "Suprascrisă per produs de metafield bijuteria.accent_color_light"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "carousel_image",
+      "name": "Imagine carusel",
+      "settings": [
+        {
+          "type": "image_picker",
+          "id": "image",
+          "label": "Imagine"
+        }
+      ]
+    },
+    {
+      "type": "spec",
+      "name": "Specificație",
+      "settings": [
+        {
+          "type": "text",
+          "id": "key",
+          "label": "Etichetă",
+          "info": "Ex: Lungime colier"
+        },
+        {
+          "type": "select",
+          "id": "tab",
+          "label": "Tab",
+          "options": [
+            { "value": "specificatii", "label": "Specificații tehnice" },
+            { "value": "masuratori", "label": "Măsurători" },
+            { "value": "ingrijire", "label": "Îngrijire" }
+          ],
+          "default": "specificatii"
+        },
+        {
+          "type": "text",
+          "id": "metafield_key",
+          "label": "Cheie metafield (opțional)",
+          "info": "Format: namespace.cheie — Ex: bijuteria.lungime_colier"
+        },
+        {
+          "type": "text",
+          "id": "manual_value",
+          "label": "Valoare manuală (fallback)"
+        }
+      ]
     }
   ],
   "presets": [

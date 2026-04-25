@@ -54,23 +54,77 @@
   overflow: hidden;
 }
 
-.bseva-hero__image-panel img {
+/* ─────────────────────────────────────────────
+   CAROUSEL
+   ───────────────────────────────────────────── */
+
+@keyframes bseva-zoom-out {
+  from { transform: scale(1.08); }
+  to   { transform: scale(1); }
+}
+
+.bseva-carousel {
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+.bseva-carousel__slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  overflow: hidden;
+}
+
+.bseva-carousel__slide--active {
+  opacity: 1;
+}
+
+.bseva-carousel__slide--active img {
+  animation: bseva-zoom-out 1.8s ease-out;
+}
+
+.bseva-carousel__slide img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  opacity: 0;
-  transition: opacity 0.8s ease;
 }
 
-.bseva-hero__image-panel img.bseva-loaded { opacity: 1; }
+.bseva-carousel__dots {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 2;
+}
+
+.bseva-carousel__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(244, 237, 226, 0.35);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.bseva-carousel__dot--active {
+  background: rgba(244, 237, 226, 0.9);
+  transform: scale(1.4);
+}
 
 .bseva-hero__text-panel {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  padding: 120px 64px 80px;
+  padding: 80px 64px;
   background: var(--bseva-cream);
+  overflow-y: auto;
 }
 
 .bseva-hero__category {
@@ -523,6 +577,53 @@
   font-weight: 400;
   text-align: right;
 }
+
+/* ─────────────────────────────────────────────
+   INLINE SPECS TABS (inside hero)
+   ───────────────────────────────────────────── */
+
+.bseva-hero__tabs {
+  margin-top: 32px;
+  border-top: 1px solid var(--bseva-parchment);
+  padding-top: 0;
+}
+
+.bseva-tabs__nav {
+  display: flex;
+  border-bottom: 1px solid rgba(90, 78, 66, 0.15);
+}
+
+.bseva-tabs__btn {
+  padding: 14px 12px;
+  font-family: 'Jost', sans-serif;
+  font-size: 9px;
+  font-weight: 400;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--bseva-silver);
+  background: transparent;
+  border: 1px solid transparent;
+  margin-bottom: -1px;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.bseva-tabs__btn:hover { color: var(--bseva-mid); }
+
+.bseva-tabs__btn--active {
+  color: var(--bseva-dark);
+  border-color: var(--bseva-dark);
+  background: var(--bseva-cream);
+}
+
+.bseva-tabs__panel {
+  display: none;
+  padding-top: 4px;
+}
+
+.bseva-tabs__panel--active { display: block; }
 
 /* ─────────────────────────────────────────────
    LIGHTBOX
