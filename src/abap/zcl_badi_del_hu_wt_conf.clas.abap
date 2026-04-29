@@ -7,16 +7,9 @@ CLASS zcl_badi_del_hu_wt_conf DEFINITION
     INTERFACES /scwm/if_ex_wt_conf.
 
   PRIVATE SECTION.
-*   WPT-uri pentru care se aplica stergerea HU dupa confirmarea WT la dest. bin.
-*   Se adauga/elimina valori din aceasta constanta conform configuratiei.
-    CONSTANTS:
-      BEGIN OF gc_relevant_procty,
-        wpt1 TYPE /scwm/procty VALUE 'Z001',   "< adapteaza la WPT-urile reale
-        wpt2 TYPE /scwm/procty VALUE 'Z002',
-      END OF gc_relevant_procty.
-
     METHODS is_relevant_procty
       IMPORTING
+        iv_lgnum         TYPE /scwm/lgnum
         iv_procty        TYPE /scwm/procty
       RETURNING
         VALUE(rv_result) TYPE abap_bool.
@@ -35,12 +28,14 @@ CLASS zcl_badi_del_hu_wt_conf IMPLEMENTATION.
 
   METHOD /scwm/if_ex_wt_conf~confirm_wt.
 *   Dupa confirmarea WT la destination bin, sterge HU-ul asociat,
-*   dar numai pentru WPT-urile configurate in gc_relevant_procty.
+*   dar numai pentru WPT-urile inregistrate in YEWM_T_PARAM2.
 
     LOOP AT it_conf_wt INTO DATA(ls_conf_wt).
 
-*     Filtru WPT: proceseaza doar tipurile de proces relevante
-      CHECK me->is_relevant_procty( ls_conf_wt-procty ) = abap_true.
+*     Filtru WPT: proceseaza doar tipurile de proces configurate in tabel
+      CHECK me->is_relevant_procty(
+              iv_lgnum  = ls_conf_wt-lgnum
+              iv_procty = ls_conf_wt-procty ) = abap_true.
 
 *     Verifica ca WT este confirmat la destination bin (nltyp/nlpla completate)
       CHECK ls_conf_wt-nltyp IS NOT INITIAL
@@ -65,13 +60,14 @@ CLASS zcl_badi_del_hu_wt_conf IMPLEMENTATION.
 
 
   METHOD is_relevant_procty.
-*   Returneaza abap_true daca WPT-ul primit este in lista celor relevante.
+*   Verifica daca WPT-ul primit este configurat in tabelul YEWM_T_PARAM2.
+*   Returneaza abap_true daca exista o inregistrare pentru lgnum + procty.
 
-    DATA(lt_procty) = VALUE /scwm/tt_procty(
-      ( gc_relevant_procty-wpt1 )
-      ( gc_relevant_procty-wpt2 ) ).
-
-    rv_result = xsdbool( line_exists( lt_procty[ table_line = iv_procty ] ) ).
+    SELECT SINGLE @abap_true
+      FROM yewm_t_param2
+      WHERE lgnum  = @iv_lgnum
+        AND procty = @iv_procty
+      INTO @rv_result.
 
   ENDMETHOD.
 
