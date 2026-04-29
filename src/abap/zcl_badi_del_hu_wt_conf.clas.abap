@@ -1,0 +1,103 @@
+CLASS zcl_badi_del_hu_wt_conf DEFINITION
+  PUBLIC
+  FINAL
+  CREATE PUBLIC.
+
+  PUBLIC SECTION.
+    INTERFACES /scwm/if_ex_wt_conf.
+
+  PRIVATE SECTION.
+    METHODS delete_hu_at_dest_bin
+      IMPORTING
+        iv_lgnum  TYPE /scwm/lgnum
+        iv_huident TYPE /scwm/huident
+      RAISING
+        /scwm/cx_api_hu.
+
+ENDCLASS.
+
+
+CLASS zcl_badi_del_hu_wt_conf IMPLEMENTATION.
+
+  METHOD /scwm/if_ex_wt_conf~confirm_wt.
+*   Dupa confirmarea WT la destination bin, sterge HU-ul asociat.
+*   Metoda este apelata de framework dupa salvarea confirmarii WT.
+
+    DATA: lo_hu_api   TYPE REF TO /scwm/cl_hu_gds,
+          lv_lgnum    TYPE /scwm/lgnum.
+
+    LOOP AT it_conf_wt INTO DATA(ls_conf_wt).
+*     Verifica ca WT este confirmat la destination bin (nltypsi/nlpla completate)
+      CHECK ls_conf_wt-nltyp  IS NOT INITIAL
+        AND ls_conf_wt-nlpla  IS NOT INITIAL.
+
+*     Verifica ca exista un HU la destinatie
+      CHECK ls_conf_wt-nlenr IS NOT INITIAL.
+
+      lv_lgnum = ls_conf_wt-lgnum.
+
+      TRY.
+          me->delete_hu_at_dest_bin(
+            iv_lgnum   = lv_lgnum
+            iv_huident = ls_conf_wt-nlenr ).
+
+        CATCH /scwm/cx_api_hu INTO DATA(lx_hu).
+          MESSAGE lx_hu TYPE 'E'
+            DISPLAY LIKE 'W'.
+      ENDTRY.
+
+    ENDLOOP.
+
+  ENDMETHOD.
+
+
+  METHOD delete_hu_at_dest_bin.
+*   Sterge HU-ul specificat din depozit dupa confirmarea WT.
+
+    DATA: lo_hu_gds  TYPE REF TO /scwm/cl_hu_gds,
+          lt_huhdr   TYPE /scwm/tt_huhdr_int.
+
+*   Instantiaza API-ul pentru gestionarea HU
+    CREATE OBJECT lo_hu_gds.
+
+*   Citeste header-ul HU pentru a verifica existenta si statusul
+    lo_hu_gds->hus_read_int(
+      EXPORTING
+        iv_lgnum   = iv_lgnum
+        iv_huident = iv_huident
+      IMPORTING
+        et_huhdr   = lt_huhdr ).
+
+    CHECK lt_huhdr IS NOT INITIAL.
+
+    READ TABLE lt_huhdr INTO DATA(ls_huhdr) INDEX 1.
+
+*   Nu sterge HU-uri care au produse neconfirmate (cantitate diferita de 0 la sursa)
+    CHECK ls_huhdr-qdoccat IS INITIAL.
+
+*   Apel FM standard pentru stergerea HU
+    CALL FUNCTION '/SCWM/HU_DELETE'
+      EXPORTING
+        iv_lgnum     = iv_lgnum
+        iv_huident   = iv_huident
+        iv_check_prd = abap_true
+      EXCEPTIONS
+        not_possible = 1
+        OTHERS       = 2.
+
+    IF sy-subrc <> 0.
+      RAISE EXCEPTION TYPE /scwm/cx_api_hu
+        EXPORTING
+          msgty  = 'E'
+          msgid  = sy-msgid
+          msgno  = sy-msgno
+          msgv1  = sy-msgv1
+          msgv2  = sy-msgv2
+          msgv3  = sy-msgv3
+          msgv4  = sy-msgv4.
+    ENDIF.
+
+  ENDMETHOD.
+
+
+ENDCLASS.
